@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0a1e">
+<title>Uma surpresa pra você</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #1c0614; }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px 16px; overflow-x: hidden;
+    background: radial-gradient(ellipse at 50% 40%, #6d1a45 0%, #2a0a1e 55%, #1c0614 100%) fixed;
+    font-family: Lora, Georgia, serif; color: #ffe9ef;
+  }
+  [hidden] { display: none !important; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #efeitos { z-index: 5; }
+  body.lendo #efeitos { z-index: 0; }
+
+  #inicio { position: relative; z-index: 1; text-align: center; transition: opacity .6s ease .7s; }
+  h1 { font: 800 clamp(2rem, 8.5vw, 2.8rem)/1.2 Nunito, "Segoe UI", Roboto, Arial, sans-serif; text-shadow: 0 0 24px rgba(255,120,170,.7); }
+  #caixa { display: block; width: min(300px, 82vw); margin: 20px auto; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #caixa:focus-visible { outline: 2px dashed #ffd98a; border-radius: 20px; }
+  #caixa svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 0 30px rgba(255,90,150,.35)); }
+  #presente { animation: flutuar 3s ease-in-out infinite; }
+  #tampa { transform-box: fill-box; transform-origin: center; transition: transform 1s cubic-bezier(.2,.8,.3,1), opacity .8s ease .25s; }
+  #luz { opacity: 0; transition: opacity .5s; }
+  .tremer #presente { animation: tremer .6s ease-in-out; }
+  .aberta #presente { animation: none; }
+  .aberta #tampa { transform: translate(60px,-170px) rotate(32deg); opacity: 0; }
+  .aberta #luz { opacity: 1; }
+  .sumir { opacity: 0; }
+  .dica { font-style: italic; letter-spacing: .5px; animation: piscar 2s ease-in-out infinite; }
+
+  #carta {
+    position: relative; z-index: 1; width: 100%; max-width: 540px;
+    padding: 46px 28px 32px; border-radius: 6px; color: #4a1c2e;
+    background: radial-gradient(ellipse at center, #fffaf0 55%, #f6e4c8 100%);
+    box-shadow: 0 30px 70px rgba(0,0,0,.55), 0 0 50px rgba(255,100,160,.25);
+    animation: surgir 1s cubic-bezier(.2,.9,.3,1.15) both;
+  }
+  #carta::before { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(160,50,80,.35); border-radius: 4px; pointer-events: none; }
+  .selo { position: absolute; top: -30px; left: 50%; width: 62px; height: 62px; margin-left: -31px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e0476c, #8c0f35); box-shadow: 0 5px 12px rgba(0,0,0,.35), inset 0 0 0 5px rgba(255,255,255,.12); color: #ffe3c0; font-size: 28px; line-height: 60px; text-align: center; }
+  #texto { font: 500 clamp(1.15rem, 4.8vw, 1.3rem)/1.7 Nunito, "Segoe UI", Roboto, Arial, sans-serif; cursor: pointer; }
+  #texto p { margin-bottom: 18px; }
+  #texto p:first-child { font-size: 1.25em; font-weight: 800; color: #a3123f; }
+  .oculto { opacity: 0; }
+  #final { text-align: center; opacity: 0; visibility: hidden; transition: opacity 1s, visibility 1s; }
+  #final.mostrar { opacity: 1; visibility: visible; }
+  .coracao { display: block; font-size: 2.4rem; color: #c8184a; animation: bater 1.2s ease-in-out infinite; }
+  button.acao { margin-top: 14px; padding: 12px 28px; border: 0; border-radius: 99px; background: linear-gradient(135deg, #e0476c, #a3123f); color: #fff; font: 1rem Lora, Georgia, serif; cursor: pointer; box-shadow: 0 6px 16px rgba(163,18,63,.4); }
+
+  @keyframes flutuar { 50% { transform: translateY(-12px); } }
+  @keyframes tremer { 20%,60% { transform: translateX(-9px) rotate(-3deg); } 40%,80% { transform: translateX(9px) rotate(3deg); } }
+  @keyframes piscar { 50% { opacity: .45; } }
+  @keyframes surgir { from { opacity: 0; transform: translateY(80px) scale(.7) rotate(-4deg); } }
+  @keyframes bater { 15%,45% { transform: scale(1.2); } 30% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { *, #presente { animation: none !important; } }
+</style>
+</head>
+<body>
+  <canvas id="estrelas"></canvas>
+  <canvas id="efeitos"></canvas>
+
+  <main id="inicio">
+    <h1>Tenho uma surpresa pra você</h1>
+    <button id="caixa" type="button" aria-label="Abrir a caixa surpresa">
+      <svg viewBox="0 0 300 300" aria-hidden="true">
+        <defs>
+          <linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#f0487a"/><stop offset="1" stop-color="#a30f45"/></linearGradient>
+          <linearGradient id="o" x1="0" x2="1"><stop offset="0" stop-color="#ffe6a3"/><stop offset=".5" stop-color="#f7c65a"/><stop offset="1" stop-color="#c98a24"/></linearGradient>
+          <radialGradient id="g"><stop offset="0" stop-color="#fff6cf"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="150" cy="284" rx="110" ry="12" fill="#000" opacity=".35"/>
+        <g id="presente">
+          <rect x="55" y="140" width="190" height="135" rx="10" fill="url(#r)"/>
+          <rect x="55" y="140" width="190" height="20" fill="#000" opacity=".18"/>
+          <rect x="132" y="140" width="36" height="135" fill="url(#o)"/>
+          <ellipse id="luz" cx="150" cy="140" rx="130" ry="75" fill="url(#g)"/>
+          <g id="tampa">
+            <g fill="url(#o)" stroke="#b97d1c" stroke-width="2" stroke-linejoin="round">
+              <path d="M148 105C115 45 62 48 70 80C76 108 120 110 148 105Z"/>
+              <path d="M152 105C185 45 238 48 230 80C224 108 180 110 152 105Z"/>
+              <rect x="132" y="86" width="36" height="28" rx="9"/>
+            </g>
+            <rect x="40" y="108" width="220" height="42" rx="9" fill="url(#r)"/>
+            <rect x="132" y="108" width="36" height="42" fill="url(#o)"/>
+          </g>
+        </g>
+      </svg>
+    </button>
+    <p class="dica">Toque na caixa para abrir</p>
+  </main>
+
+  <article id="carta" hidden>
+    <div class="selo" aria-hidden="true">&#10084;&#xFE0E;</div>
+    <div id="texto">
+      <p>Oii amor tudo bem?</p>
+      <p>Então, quero que saiba que amo muito você e que você é a pessoa mais importante do mundo pra mim, as vezes sei que sou mó chatão e fico enchendo paciência direto, mas saiba que busco sempre ser o melhor pra mim, pra você e pra nós.</p>
+      <p>Anseio muito para que possamos passar vários e vários anos juntos, assim conforme sua vontade, dividir a vida com você tem sido a melhor coisa do mundo meu amor, obrigado por tudo!</p>
+    </div>
+    <div id="final">
+      <span class="coracao" aria-hidden="true">&#10084;&#xFE0E;</span>
+      <button class="acao" id="reler" type="button">Ver a surpresa de novo</button>
+    </div>
+  </article>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var inicio = $('inicio'), caixa = $('caixa'), carta = $('carta'), texto = $('texto'), final = $('final');
+  var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ceu = $('estrelas'), fx = $('efeitos'), c1 = ceu.getContext('2d'), c2 = fx.getContext('2d');
+  var estrelas = [], particulas = [], w, h;
+
+  function ajustar() {
+    var d = window.devicePixelRatio || 1;
+    w = window.innerWidth; h = window.innerHeight;
+    [ceu, fx].forEach(function (c) { c.width = w * d; c.height = h * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); });
+    estrelas = [];
+    for (var i = 0; i < 90; i++) estrelas.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.5 + .3, f: Math.random() * 6 });
+  }
+  window.addEventListener('resize', ajustar);
+  ajustar();
+
+  function coracao(c, x, y, s) {
+    c.beginPath();
+    c.moveTo(x, y + s * .35);
+    c.bezierCurveTo(x - s, y - s * .35, x - s * .45, y - s, x, y - s * .4);
+    c.bezierCurveTo(x + s * .45, y - s, x + s, y - s * .35, x, y + s * .35);
+    c.fill();
+  }
+
+  function explodir(x, y) {
+    if (calmo) return;
+    var cores = ['#ff4d7e', '#ff9ab8', '#ffd36b', '#fff1f4'];
+    for (var i = 0; i < 110; i++) {
+      var a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 4 + Math.random() * 10;
+      particulas.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 6 + Math.random() * 14, cor: cores[i % 4], vida: 1 });
+    }
+  }
+
+  function desenhar(t) {
+    c1.clearRect(0, 0, w, h); c2.clearRect(0, 0, w, h);
+    c1.fillStyle = '#ffe3ee';
+    estrelas.forEach(function (e) {
+      c1.globalAlpha = calmo ? .5 : .25 + .6 * Math.abs(Math.sin(t / 1100 + e.f));
+      c1.beginPath(); c1.arc(e.x, e.y, e.r, 0, 7); c1.fill();
+    });
+    // corações flutuando suavemente quando a carta está aberta
+    if (!calmo && !carta.hidden && Math.random() < .05) {
+      particulas.push({ x: Math.random() * w, y: h + 20, vx: Math.random() - .5, vy: -1.5 - Math.random(), s: 6 + Math.random() * 9, cor: '#ff7aa2', vida: 1, leve: true });
+    }
+    particulas = particulas.filter(function (p) {
+      p.x += p.vx; p.y += p.vy;
+      if (!p.leve) { p.vy += .18; p.vx *= .985; }
+      p.vida -= p.leve ? .003 : .009;
+      c2.globalAlpha = Math.max(p.vida, 0) * (p.leve ? .6 : 1);
+      c2.fillStyle = p.cor;
+      coracao(c2, p.x, p.y, p.s);
+      return p.vida > 0 && p.y < h + 40;
+    });
+    requestAnimationFrame(desenhar);
+  }
+  requestAnimationFrame(desenhar);
+
+  // separa o texto em letras (palavras inteiras não quebram no meio)
+  var letras = [];
+  texto.querySelectorAll('p').forEach(function (p) {
+    var palavras = p.textContent.split(' ');
+    p.setAttribute('aria-label', p.textContent);
+    p.textContent = '';
+    palavras.forEach(function (palavra, i) {
+      var grupo = document.createElement('span');
+      grupo.style.whiteSpace = 'nowrap';
+      grupo.setAttribute('aria-hidden', 'true');
+      Array.from(palavra).forEach(function (l) {
+        var s = document.createElement('span');
+        s.textContent = l;
+        grupo.appendChild(s); letras.push(s);
+      });
+      p.appendChild(grupo);
+      if (i < palavras.length - 1) p.appendChild(document.createTextNode(' '));
+    });
+  });
+
+  var timer, esperas = [];
+  function terminar() {
+    clearTimeout(timer);
+    letras.forEach(function (l) { l.className = ''; });
+    final.classList.add('mostrar');
+  }
+  function escrever(i) {
+    if (i >= letras.length) return terminar();
+    letras[i].className = '';
+    var l = letras[i].textContent;
+    timer = setTimeout(function () { escrever(i + 1); }, /[,?!.]/.test(l) ? 260 : 38);
+  }
+  texto.addEventListener('click', terminar);
+
+  caixa.addEventListener('click', function () {
+    caixa.disabled = true;
+    caixa.classList.add('tremer');
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    esperas = [
+      setTimeout(function () {
+        var r = caixa.getBoundingClientRect();
+        caixa.classList.add('aberta');
+        inicio.classList.add('sumir');
+        explodir(r.left + r.width / 2, r.top + r.height * .45);
+      }, 600),
+      setTimeout(function () {
+        inicio.hidden = true; carta.hidden = false; document.body.classList.add('lendo');
+        window.scrollTo(0, 0);
+        letras.forEach(function (l) { l.className = 'oculto'; });
+        if (calmo) terminar(); else timer = setTimeout(function () { escrever(0); }, 900);
+      }, 1900)
+    ];
+  });
+
+  $('reler').addEventListener('click', function () {
+    clearTimeout(timer); esperas.forEach(clearTimeout);
+    particulas = [];
+    carta.hidden = true; final.classList.remove('mostrar');
+    document.body.classList.remove('lendo');
+    inicio.hidden = false; inicio.classList.remove('sumir');
+    caixa.classList.remove('aberta', 'tremer'); caixa.disabled = false;
+    window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>
